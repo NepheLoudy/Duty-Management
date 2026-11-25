@@ -26,7 +26,7 @@ const TABLES = [
     primaryName: '标题',
     fields: [
       { field_name: '来源机器人', type: 3, property: { options: ['hub', 'ticket-bot', 'bambu', 'duty-bot', 'gateway'].map((n) => ({ name: n })) } },
-      { field_name: '事件类型', type: 3, property: { options: ['工单播报', '工单接单', '工单结单', '审批自动通过', '打印排队', '打印开始', '打印完成', '打印失败', '值日完成', '值日请假', 'DDL 播报'].map((n) => ({ name: n })) } },
+      { field_name: '事件类型', type: 3, property: { options: ['工单播报', '工单接单', '工单结单', '审批自动通过', '打印排队', '打印开始', '打印完成', '打印失败', '打印机服务异常', '打印机服务半死', '持闸机直打警告', '机端直打', '机端直打收尾', '机端直打闸放行', '挂态自愈', '存储熔断', '存储恢复', '人工终止', '视觉取件确认', '取件放行', '取件闸自动放行', '过时闸清理', '板上件待取', '值日完成', '值日请假', '值日代班', 'DDL 播报'].map((n) => ({ name: n })) } },
       { field_name: '数量', type: 2, property: { formatter: '0' } },
       { field_name: '链接', type: 15 },
       { field_name: '动态时间', type: 1001 },
@@ -49,6 +49,9 @@ const TABLES = [
 ];
 
 async function listTables() {
+  // 2026-11-25 审查批修：飞书 tables list「幽灵 page_token」——实测全量返回后仍发非空
+  // page_token（值=末表 table id），追翻第二页必 1254001 WrongRequestBody（fields 翻页则
+  // code=0 但 next 永真）。单发不翻页、不采信 page_token（base 表数远小于单页容量）
   const res = await requestAPI('GET', `/bitable/v1/apps/${APP_TOKEN}/tables?page_size=100`);
   if (res.code !== 0) throw new Error(`拉表清单失败: ${res.msg} (${res.code})`);
   return res.data.items || [];

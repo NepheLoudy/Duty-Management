@@ -3,7 +3,7 @@
 > 版本隔离单位 = 一次 `npm run push`（即一次 git 提交 + 一次部署）。
 > 每次 push 完成后在文末追加：`## vN · YYYY-MM-DD · <提交哈希> · <类型>`，
 > 正文为提交说明原文 + 实际改动要点。vN 只增不复用，历史条目不改写。
-> 当前最新：**v103**（2026-11-19，b9e7e73，审查修复批——①留痕覆盖 image 载荷（姜辰磊案盲区闭合）②PUNCH_LATE_NIGHT_END_HOUR falsy-zero 防御③openId 留痕全长 ④.env.example 补打卡窗两键；24 套 570 断言全绿）。上一版 v102（2026-11-19，d8c0795，打卡窗双窗口修正+照片回执强化——18:00 正常窗∪跨零点补收窗+shanghaiHourNow 统一时钟源+PUNCH_OPEN falsy-zero）。上一版 v101（2026-11-18 提交/11-19 记账，53ceca3，p2p 指令处理留痕+DEVLOG v99/v100/v101 三版合批补录）。（2026-11-22 git 体检批注：指针此前冻结于 v72@11-13 巡检批后未再更新、落后 31 版，本批修复）上一版 v72（2026-11-13，文档巡检同步批：README 测试节补 4 个已上线测试+express 断言 29→38+.env.example 补 ZKLINK_STATE_FILE 键）。上一版 v71（2026-11-09，三档及格线自动勾选——核心45/正式35/梯队20（花名册三级认定档位，open_id 优先姓名兜底），23 套 542 项全绿）。上一版 v70（2026-11-09，打卡时长统计与明细查看（运维台集成：collectWeekly 取数收拢+GET /api/attendance/stats+运维台抽屉富 UI），22 套 344 断言全绿）。上一版 v69（2026-11-05，全量审查卫生批——zklink 死代码/cron 状态口径/photoOnly/express 日志净化，13 套全绿）。
+> 当前最新：**v104**（2026-11-25，随本提交落地，动态广场审查修复批——config plaza 字面量 fail-closed+建表脚本幽灵 page_token 容错+选项补值日代班/打印机服务异常，25 套全绿）。上一版 v103（2026-11-19，b9e7e73，审查修复批——①留痕覆盖 image 载荷（姜辰磊案盲区闭合）②PUNCH_LATE_NIGHT_END_HOUR falsy-zero 防御③openId 留痕全长 ④.env.example 补打卡窗两键；24 套 570 断言全绿）。上一版 v102（2026-11-19，d8c0795，打卡窗双窗口修正+照片回执强化——18:00 正常窗∪跨零点补收窗+shanghaiHourNow 统一时钟源+PUNCH_OPEN falsy-zero）。上一版 v101（2026-11-18 提交/11-19 记账，53ceca3，p2p 指令处理留痕+DEVLOG v99/v100/v101 三版合批补录）。（2026-11-22 git 体检批注：指针此前冻结于 v72@11-13 巡检批后未再更新、落后 31 版，本批修复）上一版 v72（2026-11-13，文档巡检同步批：README 测试节补 4 个已上线测试+express 断言 29→38+.env.example 补 ZKLINK_STATE_FILE 键）。上一版 v71（2026-11-09，三档及格线自动勾选——核心45/正式35/梯队20（花名册三级认定档位，open_id 优先姓名兜底），23 套 542 项全绿）。上一版 v70（2026-11-09，打卡时长统计与明细查看（运维台集成：collectWeekly 取数收拢+GET /api/attendance/stats+运维台抽屉富 UI），22 套 344 断言全绿）。上一版 v69（2026-11-05，全量审查卫生批——zklink 死代码/cron 状态口径/photoOnly/express 日志净化，13 套全绿）。
 上一版：**v66**（2026-10-30，全量审查修复批：建表 PUT 勘误+快递取件码消毒+test-close 缺省预览+zklink 损坏兜底+文档同步，20 套全绿）。
 上一版：**v65**（2026-10-26，考勤白名单独立成文件（与值日白名单解耦）+ 周报名单 71 人，20 套全绿）。
 上一版：**v64**（2026-10-26，打卡周报名单补漏：通讯录成员并入 + 归档按人 upsert，20 套全绿）。
@@ -811,3 +811,13 @@
 **审查修复批（2026-11-22 git 体检批补条目——原提交漏记 DEVLOG，自提交说明重建）**
 
 - ①留痕覆盖 image 载荷（照片链路到达/回执留痕，姜辰磊案盲区闭合）；②PUNCH_LATE_NIGHT_END_HOUR falsy-zero 同款防御；③openId 留痕全长；④.env.example 补打卡窗两键文档。审查流程：TRAE-code-review 全 diff 扫描+双验证降级自审（5 项发现剔除 1 误报）；24 套 570 断言全绿。
+
+## v104 · 2026-11-25 · 随本提交落地 · fix
+
+**动态广场审查修复批（曼波令「都修理」）——plaza 配置 fail-closed 对齐 + 建表脚本幽灵 page_token 容错**
+
+- src/config.js plaza 块 appToken/tableId 字面量兜底清除（纯 env `|| ''`）——fail-closed 对齐 ticket v98/bambu v121 同族标准：PLAZA_ENABLED=1 且未配键时静默停写，杜绝写向回收站的旧广场表
+- scripts/create-plaza-tables.js listTables() 单发不翻页——飞书 tables list「幽灵 page_token」实测（全量返回后仍发非空 page_token，追翻第二页必 1254001 WrongRequestBody；fields 翻页 code=0 但 next 永真），运维台「动态广场建表」按钮恢复可用
+- 事件类型 options 补齐至钩子事件全集 27 类——cross-check 漏网扫描揪出 bambu dispatcher 系 14 类未入选项（机端直打/收尾/闸放行、持闸机直打警告、挂态自愈、存储熔断/恢复、人工终止、视觉取件确认、取件放行、取件闸自动放行、过时闸清理、板上件待取、打印机服务半死），连同「值日代班」「打印机服务异常」全量补齐，杜绝恢复广场后缺选项写表失败
+- 实跑验证通过：动态广场正确触发回收站容错（⛔ missing-in-trash 大声告警+不阻断），scripts/plaza-tables.json 随本批刷新
+- 新桩 stub-test-plaza-config 7 断言接链（config 纯 env×4 + 脚本选项×2 + 无翻页回归锚×1），npm test 24→25 套全绿

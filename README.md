@@ -273,6 +273,7 @@ npm run test:quiet-flush      # 晚间静默冲刷竞态回归（2026-10-10 自 
 npm run test:attendance-stats # 打卡时长统计载荷（v70：totals+逐人逐日+逐班段 / ongoing 不算缺卡 / pairs 档降级）
 npm run test:pass-rule        # 三档及格线判定（v71：三档取线 / 花名册 open_id+姓名双映射 / judgePass 门控）
 npm run test:midnight-accept  # 值日验收跨零点（2026-10-22 收口 24:00→次日 04：凌晨 00:00–04:00 打卡/照片还算值日当天）
+npm run test:plaza-config     # plaza 配置纯 env fail-closed + 建表脚本联动（2026-11-25 审查批）
 npm run table:check     # 校验 .env 配置的表格字段是否符合约定
 npm run table:create    # 自动新建 Bitable+排班表（打印 app_token/table_id 供 .env 回填）
 ```

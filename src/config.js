@@ -45,8 +45,10 @@ module.exports = {
 
   plaza: {
     // 动态广场事件流（机器人项目看板「动态广场」表，供多维表格仪表盘展示）
-    appToken: process.env.PLAZA_BITABLE_APP_TOKEN || 'ZlVZbXDkRayUzSsFRiycznmZn5b',
-    tableId: process.env.PLAZA_BITABLE_TABLE_ID || 'tbld1zHXkTzko20p',
+    // 2026-11-25 审查批 fail-closed 对齐（ticket v98/bambu v121 同族）：纯 env 未配即 ''——
+    // PLAZA_ENABLED=1 而未配键时静默停写，杜绝写向回收站的旧广场表
+    appToken: process.env.PLAZA_BITABLE_APP_TOKEN || '',
+    tableId: process.env.PLAZA_BITABLE_TABLE_ID || '',
   },
   bitable: {
     appToken: process.env.DUTY_BITABLE_APP_TOKEN || '',
