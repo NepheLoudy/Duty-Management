@@ -8,6 +8,7 @@ const substitute = require('../services/substituteService');
 const assistant = require('../services/assistantService');
 const express = require('../services/expressService');
 const roster = require('../services/rosterService');
+const schedule = require('../services/scheduleService');
 const bot = require('../feishu/bot');
 const zklinkService = require('../zklink/service');
 const zklinkConfig = require('../zklink/config');
@@ -57,6 +58,7 @@ const CRON_TASK_LABELS = {
   duty_substitute_sweep: '代班超时清扫',
   duty_board_broadcast: '看板自动播报',
   duty_express_broadcast: '快递未取播报',
+  duty_reserve_check: '排班自动续供检查',
 };
 
 function scheduleTask(expr, name, label, runner) {
@@ -88,6 +90,12 @@ function startCronJobs() {
     duty_substitute_sweep: () => substitute.sweepSubstituteTimeouts(),
     duty_board_broadcast: () => assistant.broadcastTodayBoard(),
     duty_express_broadcast: () => express.broadcastPending(),
+    // 排班自动续供（v105 事故批）：余量 ≤7 天自动 generate 续一个月；生成不发消息，
+    // 04:10 在静默窗 → gateTask 延至 09:00 冲刷执行（可重扫语义，冲刷时以最新余量重查）
+    duty_reserve_check: async () => {
+      const r = await schedule.ensureAhead();
+      if (r.triggered) console.log(`[排班续供] 供给仅剩 ${r.daysLeft} 天，已自动续供（dryRun=${r.dryRun}）`);
+    },
   };
 
   tasks.push(scheduleTask(config.schedule.prevRemind, 'duty_prev_remind', '次日值日提醒', quietTaskRunners.duty_prev_remind));
@@ -115,6 +123,9 @@ function startCronJobs() {
   // 冲刷补发时以补发时刻最新数据重查——夜间已被取完的不再播；静默窗口内同名积压
   // 合并只留最新槽位，09:00 冲刷只补跑一次）
   tasks.push(scheduleTask(config.express.broadcastSchedule, 'duty_express_broadcast', '快递未取播报', quietTaskRunners.duty_express_broadcast));
+  // 排班自动续供检查（v105 事故批）：每日 04:10 查「最后已排日期」余量，≤7 天自动 generate；
+  // 生成是纯写表无通知，静默窗内被 gateTask 延至 09:00 冲刷可接受（仍早于 12:00 看板播报）
+  tasks.push(scheduleTask(config.schedule.reserveCheck, 'duty_reserve_check', '排班自动续供检查', quietTaskRunners.duty_reserve_check));
 
   // ZKLink 打卡时长周报（2026-10-07 v48 归并）：周播周一 09:30 上海播上一周 → 值日群
   // webhook 周报卡 + 云文档留档；过静默闸门（可重扫型，积压冲刷重跑 runner 以最新

@@ -94,7 +94,8 @@ ok(st.registeredTasks.includes('duty_ahead_remind_d7') && st.registeredTasks.inc
   '提前预告按配置域展开（duty_ahead_remind_d7/_d3）');
 ok(st.registeredTasks.includes('duty_zklink_broadcast') && st.registeredTasks.includes('duty_zklink_watchdog'),
   'zklink 可选任务在册（zklink 开时）');
-ok(st.taskCount === 17, `默认配置+zklink 任务总数 17（实际 ${st.taskCount}：7 固定+提前预告 2 域×3 槽+收口 1+代班清扫 1+zklink 2，v97 加代班超时清扫）`);
+ok(st.registeredTasks.includes('duty_reserve_check'), '排班自动续供任务在册（v105）');
+ok(st.taskCount === 18, `默认配置+zklink 任务总数 18（实际 ${st.taskCount}：7 固定+提前预告 2 域×3 槽+收口 1+代班清扫 1+续供检查 1+zklink 2，v97 加代班清扫/v105 加排班续供）`);
 
 // ---- ② zklink 关：核心任务一个不少，running 不受影响 ----
 stopCronJobs();
@@ -104,7 +105,7 @@ startCronJobs();
 st = getCronStatus();
 ok(st.running === true, 'zklink 关（核心任务仍齐备）→ running=true（可选任务不参与判定）');
 ok(!st.registeredTasks.includes('duty_zklink_broadcast'), 'zklink 任务不在册（zklink 关时）');
-ok(st.taskCount === 15, `默认配置（zklink 关）任务总数 15（实际 ${st.taskCount}，v97 含代班清扫）`);
+ok(st.taskCount === 16, `默认配置（zklink 关）任务总数 16（实际 ${st.taskCount}，v97 含代班清扫/v105 含续供检查）`);
 
 // ---- ③ 残废态：任务被裁剪 → running=false ----
 // 真实注册是全量的，用假调度侧停掉核心任务模拟注册失败/运行中被裁剪的残废态：

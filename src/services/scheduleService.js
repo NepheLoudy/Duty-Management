@@ -355,7 +355,28 @@ async function rebalanceLocked(options = {}) {
   };
 }
 
+/**
+ * 排班自动续供检查（2026-11-27 v105 事故批新增）：最后已排日期距今 ≤
+ * config.generate.reserveDays 天（无排班=-1 视为立即触发）→ 自动 generate 续供一个月。
+ * 幂等：供给充足时纯读表 no-op；生成不发任何消息，静默窗内执行无闸门问题。
+ * @param {object} [options] { dryRun?: boolean }
+ * @returns {Promise<{triggered:boolean, lastDate:string|null, daysLeft:number|null, dryRun:boolean, result?:object}>}
+ */
+async function ensureAhead(options = {}) {
+  const dryRun = Boolean(options.dryRun);
+  const lastDate = await dutyTable.getLastScheduledDateStr();
+  const today = todayStr();
+  const daysLeft = lastDate ? diffDays(lastDate, today) : -1;
+  const threshold = config.generate.reserveDays;
+  if (lastDate && daysLeft > threshold) {
+    return { triggered: false, lastDate, daysLeft, dryRun };
+  }
+  const result = await generate({ dryRun });
+  return { triggered: true, lastDate, daysLeft, dryRun, result };
+}
+
 module.exports = {
+  ensureAhead,
   generate,
   withScheduleLock,
   renderGenerateReply,

@@ -247,6 +247,18 @@ app.post('/api/bot/test-generate', requireApiToken, async (req, res) => {
   }
 });
 
+// 排班自动续供检查（v105 事故批：默认 dryRun 预览；{"confirm":true} 实跑。
+// 幂等：供给余量充足时纯读表 no-op，绝不重复生成）
+app.post('/api/bot/test-reserve-check', requireApiToken, async (req, res) => {
+  try {
+    const dryRun = !req.body?.confirm;
+    const result = await scheduleService.ensureAhead({ dryRun });
+    res.json({ success: true, result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // 排班重排（2026-09-25 检修）：清理未来未完成班次并重新生成（每天严格 3 人）。
 // 默认预览删除/义务重置清单；body {"confirm":true} 才执行（先自动全量备份到数据目录 backup/）
 app.post('/api/bot/rebalance', requireApiToken, async (req, res) => {

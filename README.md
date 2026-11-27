@@ -100,6 +100,7 @@
 | 周一 09:30 | 打卡时长周报 | 飞书考勤上周打卡时长统计（平台上下班配对，工作日 06:00 切天，跨天班次计入起始日；单边卡标缺卡）→ 值日群 webhook 周报卡 + 飞书云文档留档（v48 归并，`ZKLINK_BROADCAST_CRON`，见下方专节） |
 | 每小时 5 分 | 打卡周报补发对表 | 已过本周发送时刻且水位落后才动作（gateTask 积压只管「静默窗口内错过」，进程死了的漏播由这里兜住；首启无水位不补发） |
 | 每日 12:00 | 看板自动播报 | 值日看板卡片（**今日三岗 + 昨日战报，一个面板同时播昨天今天**）经群自定义机器人 webhook 推到值日播报群；未配置 webhook 或推送失败时回退应用身份直发管辖群（两者都不可用才跳过）；无排班记录跳过 |
+| 每日 04:10 | 排班自动续供检查 | 「最后已排日期」距今 ≤7 天（`DUTY_RESERVE_DAYS`）自动 generate 续供一个月（v105 事故批，根治生成断供）；生成不发消息，落静默窗延至 09:00 冲刷执行（可重扫）；供给充足时纯读表 no-op（`DUTY_RESERVE_CHECK_SCHEDULE`） |
 
 私信提醒文案口径（2026-11-03 起）：**总负责岗**的五类私信触点（预告/次日/中午/询问/临门）在职责行下
 额外附加强调行「⚠️ 特别强调：要清理大垃圾桶，并套上大垃圾袋！」（大垃圾桶清理最易漏，专项点名）；
@@ -229,6 +230,7 @@ watchdog 与 rosterFill 插件按配置启停不参与判定，`taskCount` 为�
 | GET | `/api/duty/brief` | 昨日结果+今日名单一次取齐（M4 已由看板卡自身实现；本接口保留为通用数据接口） |
 | POST | `/api/bot/test-remind` / `test-week-remind` / `test-noon-remind` / `test-ask` / `test-lastcall` / `test-close` / `test-reconcile` | 手动触发（body `{"dryRun":true}` 只预览不发送/不落表；`test-week-remind`=提前预告，body 可带 `{"daysAhead":3}` 缺省 7，v45 起 D-7/D-3 通用；`test-noon-remind`=当日中午提醒，非 dryRun 会开启当日监听会话） |
 | POST | `/api/bot/test-generate` / `test-board` | 手动触发（**默认即预览**，body `{"confirm":true}` 才正式生成/实发） |
+| POST | `/api/bot/test-reserve-check` | 排班自动续供检查（v105）：默认 dryRun 预览余量，`{"confirm":true}` 实跑——余量 ≤7 天自动 generate 续一个月，供给充足纯 no-op |
 | POST | `/api/bot/rebalance` | 排班重排（2026-09-25）：默认预览删除/义务重置清单，`{"confirm":true}` 执行（先自动全量备份） |
 | GET | `/api/bot/cron-status` | 定时任务与静默状态 |
 | GET | `/api/attendance/policy` | 打卡周报定制窗口：数据源/考勤组/通道配置/名单/水位全景（只读） |
@@ -274,6 +276,7 @@ npm run test:attendance-stats # 打卡时长统计载荷（v70：totals+逐人�
 npm run test:pass-rule        # 三档及格线判定（v71：三档取线 / 花名册 open_id+姓名双映射 / judgePass 门控）
 npm run test:midnight-accept  # 值日验收跨零点（2026-10-22 收口 24:00→次日 04：凌晨 00:00–04:00 打卡/照片还算值日当天）
 npm run test:plaza-config     # plaza 配置纯 env fail-closed + 建表脚本联动（2026-11-25 审查批）
+npm run test:reserve          # 排班自动续供阈值判定 + cron/端点接线锚（v105 事故批）
 npm run table:check     # 校验 .env 配置的表格字段是否符合约定
 npm run table:create    # 自动新建 Bitable+排班表（打印 app_token/table_id 供 .env 回填）
 ```

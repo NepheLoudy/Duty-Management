@@ -3,7 +3,7 @@
 > 版本隔离单位 = 一次 `npm run push`（即一次 git 提交 + 一次部署）。
 > 每次 push 完成后在文末追加：`## vN · YYYY-MM-DD · <提交哈希> · <类型>`，
 > 正文为提交说明原文 + 实际改动要点。vN 只增不复用，历史条目不改写。
-> 当前最新：**v104**（2026-11-25，随本提交落地，动态广场审查修复批——config plaza 字面量 fail-closed+建表脚本幽灵 page_token 容错+选项补值日代班/打印机服务异常，25 套全绿）。上一版 v103（2026-11-19，b9e7e73，审查修复批——①留痕覆盖 image 载荷（姜辰磊案盲区闭合）②PUNCH_LATE_NIGHT_END_HOUR falsy-zero 防御③openId 留痕全长 ④.env.example 补打卡窗两键；24 套 570 断言全绿）。上一版 v102（2026-11-19，d8c0795，打卡窗双窗口修正+照片回执强化——18:00 正常窗∪跨零点补收窗+shanghaiHourNow 统一时钟源+PUNCH_OPEN falsy-zero）。上一版 v101（2026-11-18 提交/11-19 记账，53ceca3，p2p 指令处理留痕+DEVLOG v99/v100/v101 三版合批补录）。（2026-11-22 git 体检批注：指针此前冻结于 v72@11-13 巡检批后未再更新、落后 31 版，本批修复）上一版 v72（2026-11-13，文档巡检同步批：README 测试节补 4 个已上线测试+express 断言 29→38+.env.example 补 ZKLINK_STATE_FILE 键）。上一版 v71（2026-11-09，三档及格线自动勾选——核心45/正式35/梯队20（花名册三级认定档位，open_id 优先姓名兜底），23 套 542 项全绿）。上一版 v70（2026-11-09，打卡时长统计与明细查看（运维台集成：collectWeekly 取数收拢+GET /api/attendance/stats+运维台抽屉富 UI），22 套 344 断言全绿）。上一版 v69（2026-11-05，全量审查卫生批——zklink 死代码/cron 状态口径/photoOnly/express 日志净化，13 套全绿）。
+> 当前最新：**v105**（2026-11-28，随本提交落地，排班自动续供 cron——每日 04:10 检查余量 ≤7 天自动 generate 续供一个月，根治生成断供；ensureAhead+test-reserve-check 端点+13 断言新桩，26 套全绿）。上一版 v104（2026-11-25，随本提交落地，动态广场审查修复批——config plaza 字面量 fail-closed+建表脚本幽灵 page_token 容错+选项补值日代班/打印机服务异常，25 套全绿）。上一版 v103（2026-11-19，b9e7e73，审查修复批——①留痕覆盖 image 载荷（姜辰磊案盲区闭合）②PUNCH_LATE_NIGHT_END_HOUR falsy-zero 防御③openId 留痕全长 ④.env.example 补打卡窗两键；24 套 570 断言全绿）。上一版 v102（2026-11-19，d8c0795，打卡窗双窗口修正+照片回执强化——18:00 正常窗∪跨零点补收窗+shanghaiHourNow 统一时钟源+PUNCH_OPEN falsy-zero）。上一版 v101（2026-11-18 提交/11-19 记账，53ceca3，p2p 指令处理留痕+DEVLOG v99/v100/v101 三版合批补录）。（2026-11-22 git 体检批注：指针此前冻结于 v72@11-13 巡检批后未再更新、落后 31 版，本批修复）上一版 v72（2026-11-13，文档巡检同步批：README 测试节补 4 个已上线测试+express 断言 29→38+.env.example 补 ZKLINK_STATE_FILE 键）。上一版 v71（2026-11-09，三档及格线自动勾选——核心45/正式35/梯队20（花名册三级认定档位，open_id 优先姓名兜底），23 套 542 项全绿）。上一版 v70（2026-11-09，打卡时长统计与明细查看（运维台集成：collectWeekly 取数收拢+GET /api/attendance/stats+运维台抽屉富 UI），22 套 344 断言全绿）。上一版 v69（2026-11-05，全量审查卫生批——zklink 死代码/cron 状态口径/photoOnly/express 日志净化，13 套全绿）。
 上一版：**v66**（2026-10-30，全量审查修复批：建表 PUT 勘误+快递取件码消毒+test-close 缺省预览+zklink 损坏兜底+文档同步，20 套全绿）。
 上一版：**v65**（2026-10-26，考勤白名单独立成文件（与值日白名单解耦）+ 周报名单 71 人，20 套全绿）。
 上一版：**v64**（2026-10-26，打卡周报名单补漏：通讯录成员并入 + 归档按人 upsert，20 套全绿）。
@@ -821,3 +821,15 @@
 - 事件类型 options 补齐至钩子事件全集 27 类——cross-check 漏网扫描揪出 bambu dispatcher 系 14 类未入选项（机端直打/收尾/闸放行、持闸机直打警告、挂态自愈、存储熔断/恢复、人工终止、视觉取件确认、取件放行、取件闸自动放行、过时闸清理、板上件待取、打印机服务半死），连同「值日代班」「打印机服务异常」全量补齐，杜绝恢复广场后缺选项写表失败
 - 实跑验证通过：动态广场正确触发回收站容错（⛔ missing-in-trash 大声告警+不阻断），scripts/plaza-tables.json 随本批刷新
 - 新桩 stub-test-plaza-config 7 断言接链（config 纯 env×4 + 脚本选项×2 + 无翻页回归锚×1），npm test 24→25 套全绿
+
+## v105 · 2026-11-28 · 随本提交落地 · feat
+
+**排班自动续供 cron（C 项，曼波点头）——根治生成靠人肉按钮的断供风险**
+
+- 背景：11-26~28 值日播报空窗事故（evt_026）根因之一=排班生成是纯手动管理动作，上一次生成只供到 11-28，无人续供即断供
+- src/services/scheduleService.js 新增导出 ensureAhead({dryRun})：最后已排日期距今 ≤ config.generate.reserveDays（默认 7，无排班=-1 立即触发）→ 自动 generate 续一个月；幂等，供给充足时纯读表 no-op
+- src/config.js：schedule.reserveCheck（DUTY_RESERVE_CHECK_SCHEDULE 默认 0 10 4 * * *，每日 04:10）+ generate.reserveDays（DUTY_RESERVE_DAYS，falsy-zero 防御显式 Number.isFinite，0 为合法值）
+- src/cron/index.js：注册 duty_reserve_check——生成纯写表无通知，04:10 落静默窗由 gateTask 延至 09:00 冲刷执行（可重扫语义，冲刷以最新余量重查，仍早于 12:00 看板播报）
+- src/index.js：POST /api/bot/test-reserve-check（默认 dryRun 预览，confirm 实跑）
+- 新桩 stub-test-reserve 13 断言接链（require.cache 注入 dutyTableService 桩：余量充足 no-op/耗尽触发/无排班立即触发/DUTY_RESERVE_DAYS=0 falsy-zero 不回退/cron+端点接线锚），npm test 25→26 套全绿
+- README 测试节/.env.example 两键同步；生产验证：真实表余量 30 天 → ensureAhead 正确不触发

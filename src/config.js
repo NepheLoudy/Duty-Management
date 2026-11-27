@@ -109,9 +109,15 @@ module.exports = {
     reconcile: process.env.DUTY_RECONCILE_SCHEDULE || '0 30 4 * * *',
     // 每日自动播报今日值日看板（群自定义机器人 webhook 通道，过静默闸门）
     boardBroadcast: process.env.DUTY_BOARD_BROADCAST_SCHEDULE || '0 0 12 * * *',
+    // 排班自动续供检查（v105 事故批新增）：每日 04:10 查「最后已排日期」余量，≤7 天自动
+    // generate 续一个月。生成不发任何消息；04:10 在静默窗内 → gateTask 延至 09:00 冲刷执行
+    reserveCheck: process.env.DUTY_RESERVE_CHECK_SCHEDULE || '0 10 4 * * *',
   },
 
   generate: {
+    // 排班自动续供余量阈值（v105 事故批）：最后已排日期距今 ≤ 此天数 → 自动 generate 续供。
+    // falsy-zero 防御（v100 教训）：显式 Number.isFinite 判定，0 为合法阈值不回退默认
+    reserveDays: (() => { const raw = process.env.DUTY_RESERVE_DAYS; const v = raw === undefined || raw === '' ? NaN : Number(raw); return Number.isFinite(v) && v >= 0 ? v : 7; })(),
     // 每周补偿/加罚「非请假位插入」的容量上限（2026-09-25 检修新增）：超过的义务自动
     // 顺延下一周，防止欠账集中安置把一周插成天天 4 人（09-19~09-24 雪球即此因）。
     // 填入「请假空缺位」的安置不占此容量（实际干活人数不变）。
